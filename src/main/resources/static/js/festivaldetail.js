@@ -90,32 +90,69 @@ function renderFestivalDetailTagColors() {
         const mappedColor = festivalDetailTagColors[badge.textContent.trim()];
         const color = attrColor || mappedColor || '#E2E7ED';
 
-        console.log('[festival-detail-tag]', {
-            text: badge.textContent.trim(),
-            attrColor,
-            mappedColor,
-            color
-        });
-
         badge.style.setProperty('background-color', color, 'important');
         badge.style.setProperty('color', resolveContrastTextColor(color), 'important');
     });
 }
 
-function renderFestivalProgress() {
-    const times = document.querySelectorAll('#festival-schedule time');
+function syncFestivalProgressClass() {
     const badge = document.querySelector('#festival-progress-status');
-    if (!badge || times.length < 2) return;
+    if (!badge) return;
 
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const start = times[0].getAttribute('datetime');
-    const end = times[1].getAttribute('datetime');
+    const label = badge.textContent.trim();
+    badge.classList.remove('festival-progress-upcoming', 'festival-progress-ongoing', 'festival-progress-ended');
 
-    const progress = today < start ? 'upcoming' : today > end ? 'ended' : 'ongoing';
-    badge.textContent = { upcoming: '예정', ongoing: '진행중', ended: '종료' }[progress];
-    badge.className = `badge festival-progress-${progress}`;
+    if (label === '예정') {
+        badge.classList.add('festival-progress-upcoming');
+    } else if (label === '진행중') {
+        badge.classList.add('festival-progress-ongoing');
+    } else if (label === '종료') {
+        badge.classList.add('festival-progress-ended');
+    }
+}
+
+function normalizeImageUrl(rawUrl) {
+    const trimmed = (rawUrl || '').trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (trimmed.startsWith('//')) return `https:${trimmed}`;
+    if (trimmed.startsWith('/')) return trimmed;
+    return `https://${trimmed}`;
+}
+
+function showPosterFallback(imgEl, fallbackEl) {
+    if (imgEl) {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('d-none');
+    }
+    if (fallbackEl) {
+        fallbackEl.classList.remove('d-none');
+    }
+}
+
+function renderFestivalImage() {
+    const posterEl = document.querySelector('.festival-detail-poster');
+    const imgEl = document.getElementById('festival-detail-image');
+    const fallbackEl = document.getElementById('festival-poster-fallback');
+    if (!posterEl) return;
+
+    const normalizedUrl = normalizeImageUrl(posterEl.dataset.imageUrl);
+    if (!normalizedUrl || !imgEl) {
+        showPosterFallback(imgEl, fallbackEl);
+        return;
+    }
+
+    imgEl.style.objectFit = 'contain';
+    imgEl.addEventListener('error', function handleError() {
+        imgEl.removeEventListener('error', handleError);
+        showPosterFallback(imgEl, fallbackEl);
+    });
+
+    if (imgEl.getAttribute('src') !== normalizedUrl) {
+        imgEl.setAttribute('src', normalizedUrl);
+    }
 }
 
 renderFestivalDetailTagColors();
-renderFestivalProgress();
+syncFestivalProgressClass();
+renderFestivalImage();

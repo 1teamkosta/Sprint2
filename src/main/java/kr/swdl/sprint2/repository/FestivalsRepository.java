@@ -22,7 +22,7 @@ public interface FestivalsRepository {
     void addFestival(Festival festival);
     int getAddFestivalNumber();
     void addAddTag(AddTag addtag);
-    void setTagFestivalCount(int festivalNumber, boolean isIncrease);
+    void setTagFestivalCount(@Param("festivalNumber") int festivalNumber,@Param("isIncrease") boolean isIncrease);
     void delAddTags(int festivalNumber);
 
 

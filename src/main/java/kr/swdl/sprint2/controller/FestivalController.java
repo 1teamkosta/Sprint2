@@ -39,19 +39,19 @@ public class FestivalController {
     }
 
 
-    @GetMapping("/festivalAdd")
+    @GetMapping("/festivalAddView")
     public String addForm(Model model) {
         model.addAttribute("festival", new FestivalDetailDTO()); // 빈 객체 전달
         model.addAttribute("isEdit", false); // 모드 구분용
         model.addAttribute("festivalTagCatalog", tagService.getTags(TagListQuery.builder().build()));
         return "festival/festivalAdd"; // 공용 HTML 파일명
     }
-    @GetMapping("/festivalSet/{festivalNumber}")
-    public String editForm(@PathVariable int festivalNumber, Model model) {
+    @GetMapping("/festivalEditVeiw/{festivalNumber}")
+    public String editForm(@PathVariable("festivalNumber") int festivalNumber, Model model) {
         FestivalDetailDTO festivalDetailDTO = festivalsService.getFestivalDetail(festivalNumber);
-        model.addAttribute("festival", festivalDetailDTO); // 기존 데이터 전달
+        model.addAttribute("festival", festivalDetailDTO);
         model.addAttribute("isEdit", true);
         model.addAttribute("festivalTagCatalog", tagService.getTags(TagListQuery.builder().build()));
-        return "festival/festivalAdd"; // 동일한 HTML 파일 사용
+        return "festival/festivalAdd";
     }
 }
