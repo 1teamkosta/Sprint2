@@ -1,52 +1,107 @@
 // 상세 데이터는 컨트롤러가 Thymeleaf 모델로 전달한다.
-// 태그 관리와 같은 더미 색상. 서버 연동 시 각 태그의 color 값으로 교체한다.
 const visibilityBtn = document.getElementById('festival-visibility');
-const statusBadge = document.getElementById('festival-status'); // 상단 상태 배지 가져오기
+const statusBadge = document.getElementById('festival-status');
+const feedbackEl = document.getElementById('festival-detail-feedback');
 
-visibilityBtn.addEventListener('click', function () {
-    const url = this.dataset.url;
+function showFeedback(message, isError = false) {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = message;
+    feedbackEl.classList.toggle('text-danger', isError);
+    feedbackEl.classList.toggle('text-secondary', !isError);
+    feedbackEl.hidden = false;
+}
 
-    fetch(url, {
-        method: 'PUT'
-    })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('서버 응답 에러: ' + response.status);
-            }
+function applyVisibilityState(isPublic) {
+    if (visibilityBtn) {
+        visibilityBtn.textContent = isPublic ? '비공개' : '공개';
+        visibilityBtn.className = `btn festival-detail-${isPublic ? 'private' : 'public'}`;
+    }
+    if (statusBadge) {
+        statusBadge.textContent = isPublic ? '공개' : '비공개';
+        statusBadge.className = `badge festival-detail-${isPublic ? 'visible' : 'hidden'}`;
+    }
+}
 
-            // 현재 버튼 글자가 '비공개'였다면 -> 이제 '비공개' 상태로 바뀐다는 의미
-            const isNowPrivate = (this.textContent.trim() === '비공개');
+if (visibilityBtn) {
+    visibilityBtn.addEventListener('click', function () {
+        const url = this.dataset.url;
+        if (!url) return;
 
-            // 1. 버튼 글자 변경 ('비공개' <-> '공개')
-            this.textContent = isNowPrivate ? '공개' : '비공개';
+        visibilityBtn.disabled = true;
 
-            // 2. 상단 배지(#festival-status) 글자 및 색상 클래스 변경 (버튼과 반대로 표시)
-            if (statusBadge) {
-                statusBadge.textContent = isNowPrivate ? '비공개' : '공개';
-                statusBadge.className = `badge festival-detail-${isNowPrivate ? 'hidden' : 'visible'}`;
-            }
+        fetch(url, {
+            method: 'PUT'
         })
-        .catch(error => {
-            console.error(error);
-            alert('상태 변경에 실패했습니다.');
-        });
-});
+            .then(async response => {
+                if (!response.ok) {
+                    throw new Error('서버 응답 에러: ' + response.status);
+                }
 
+                const contentType = response.headers.get('content-type') || '';
+                if (contentType.includes('application/json')) {
+                    return response.json();
+                }
+                return null;
+            })
+            .then(data => {
+                let nextIsPublic;
+
+                if (data && typeof data.status !== 'undefined') {
+                    nextIsPublic = Number(data.status) === 1;
+                } else {
+                    const wasPrivateAction = (visibilityBtn.textContent.trim() === '비공개');
+                    nextIsPublic = !wasPrivateAction;
+                }
+
+                applyVisibilityState(nextIsPublic);
+                showFeedback(nextIsPublic ? '축제가 공개 상태로 변경되었습니다.' : '축제가 비공개 상태로 변경되었습니다.');
+            })
+            .catch(error => {
+                console.error(error);
+                showFeedback('상태 변경에 실패했습니다.', true);
+                alert('상태 변경에 실패했습니다.');
+            })
+            .finally(() => {
+                visibilityBtn.disabled = false;
+            });
+    });
+}
+
+// DTO에서 내려온 data-tag-color가 없을 때만 사용할 기본 태그 색상 맵
 const festivalDetailTagColors = {
     '음악': '#FADADD', '먹거리': '#FFE0B2', '문화': '#FFF0AD',
     '전통문화': '#FFF0AD', '가족': '#E6DDD2', '친구': '#F2D9EB', '연인': '#F5DEDE'
 };
+
+function resolveContrastTextColor(hexColor) {
+    const normalized = hexColor.trim();
+    if (!/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+        return '#212529';
+    }
+    return '#' + [1, 3, 5].map(function (offset) {
+        return Math.round(parseInt(normalized.slice(offset, offset + 2), 16) * 0.3)
+            .toString(16).padStart(2, '0');
+    }).join('').toUpperCase();
+}
+
 function renderFestivalDetailTagColors() {
     document.querySelectorAll('.festival-detail-tag').forEach(function (badge) {
-        const color = festivalDetailTagColors[badge.textContent.trim()] || '#E2E7ED';
-        // 태그 데이터는 CSS 변수에 등록하지 않고 배지에 직접 적용한다.
-        badge.style.backgroundColor = color;
-        badge.style.color = '#' + [1, 3, 5].map(function (offset) {
-            return Math.round(parseInt(color.slice(offset, offset + 2), 16) * 0.3)
-                .toString(16).padStart(2, '0');
-        }).join('').toUpperCase();
+        const attrColor = badge.dataset.tagColor ? badge.dataset.tagColor.trim() : '';
+        const mappedColor = festivalDetailTagColors[badge.textContent.trim()];
+        const color = attrColor || mappedColor || '#E2E7ED';
+
+        console.log('[festival-detail-tag]', {
+            text: badge.textContent.trim(),
+            attrColor,
+            mappedColor,
+            color
+        });
+
+        badge.style.setProperty('background-color', color, 'important');
+        badge.style.setProperty('color', resolveContrastTextColor(color), 'important');
     });
 }
+
 function renderFestivalProgress() {
     const times = document.querySelectorAll('#festival-schedule time');
     const badge = document.querySelector('#festival-progress-status');
