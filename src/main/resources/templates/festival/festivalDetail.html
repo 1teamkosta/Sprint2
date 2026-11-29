@@ -27,7 +27,7 @@
                         th:text="${festivalDetailDTO.status == 1 ? '비공개' : '공개'}">비공개</button>
                 <a class="btn festival-detail-edit" id="festival-edit-link"
                    th:href="@{/festival/set/{festivalNumber}(festivalNumber=${festivalDetailDTO.festivalNumber})}">수정</a>
-                <a class="btn btn-primary" th:href="@{/festivals}">목록으로</a>
+                <a class="btn btn-primary" th:href="@{/admin/festivalsView}">목록으로</a>
             </div>
         </div>
 
