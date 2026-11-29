@@ -35,7 +35,7 @@ public class FestivalController {
     @GetMapping("/festivalDetailView/{festivalNumber}")
     public String getFestival(@PathVariable("festivalNumber") int festivalNumber, Model model) {
         model.addAttribute("festivalDetailDTO", festivalsService.getFestivalDetail(festivalNumber));
-        return "festivaldetail";
+        return "/festival/festivaldetail";
     }
 
 
