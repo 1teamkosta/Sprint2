@@ -23,7 +23,7 @@ public class SecurityConfig {
                 form.loginPage("/loginView")
                     .loginProcessingUrl("/login")
                     .failureUrl("/loginView?error=true")
-                    .defaultSuccessUrl("/admin/tagsView"));
+                    .defaultSuccessUrl("/admin/dashboardView"));
 
         http.exceptionHandling(exception -> exception
                 .accessDeniedPage("/loginView?denied=true"));
