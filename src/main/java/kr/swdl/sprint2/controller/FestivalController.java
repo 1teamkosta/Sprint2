@@ -1,10 +1,8 @@
 package kr.swdl.sprint2.controller;
 
 import com.github.pagehelper.PageInfo;
-import kr.swdl.sprint2.dto.ClubDTO;
 import kr.swdl.sprint2.dto.FestivalDTO;
 import kr.swdl.sprint2.dto.FestivalDetailDTO;
-import kr.swdl.sprint2.repository.ClubListQuery;
 import kr.swdl.sprint2.repository.FestivalListQuery;
 import kr.swdl.sprint2.repository.TagListQuery;
 import kr.swdl.sprint2.service.FestivalsService;
@@ -15,8 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/admin")
@@ -39,7 +35,7 @@ public class FestivalController {
     @GetMapping("/festivalDetailView/{festivalNumber}")
     public String getFestival(@PathVariable("festivalNumber") int festivalNumber, Model model) {
         model.addAttribute("festivalDetailDTO", festivalsService.getFestivalDetail(festivalNumber));
-        return "/festival/festivalDetail";
+        return "festivaldetail";
     }
 
 
