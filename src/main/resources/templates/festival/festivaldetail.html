@@ -26,7 +26,7 @@
                         th:data-url="@{/admin/festival/{festivalNumber}(festivalNumber=${festivalDetailDTO.festivalNumber})}"
                         th:text="${festivalDetailDTO.status == 1 ? '비공개' : '공개'}">비공개</button>
                 <a class="btn festival-detail-edit" id="festival-edit-link"
-                   th:href="@{/festival/set/{festivalNumber}(festivalNumber=${festivalDetailDTO.festivalNumber})}">수정</a>
+                   th:href="@{/admin/festivalEditVeiw/{festivalNumber}(festivalNumber=${festivalDetailDTO.festivalNumber})}">수정</a>
                 <a class="btn btn-primary" th:href="@{/admin/festivalsView}">목록으로</a>
             </div>
         </div>
@@ -43,11 +43,22 @@
             </div>
 
             <div class="festival-detail-overview">
-                <div class="festival-detail-poster" role="img" aria-label="축제 이미지 준비 중">
-                    <span class="festival-detail-poster-year">2026</span>
-                    <span class="festival-detail-poster-title"
-                          th:text="${festivalDetailDTO.festivalName}">축제메이트</span>
-                    <span class="small" th:text="${festivalDetailDTO.imageUrl}">축제 이미지 준비 중</span>
+                <div class="festival-detail-poster"
+                     th:attr="data-image-url=${festivalDetailDTO.imageUrl}">
+                    <img id="festival-detail-image"
+                         class="festival-detail-image"
+                         th:if="${festivalDetailDTO.imageUrl != null && !#strings.isEmpty(festivalDetailDTO.imageUrl)}"
+                         th:src="${festivalDetailDTO.imageUrl}"
+                         th:alt="${festivalDetailDTO.festivalName + ' 포스터'}"
+                         style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    <div id="festival-poster-fallback"
+                         class="festival-detail-poster-fallback d-flex flex-column justify-content-center align-items-center text-center h-100"
+                         th:classappend="${festivalDetailDTO.imageUrl != null && !#strings.isEmpty(festivalDetailDTO.imageUrl)} ? 'd-none' : ''">
+                        <span class="festival-detail-poster-year">2026</span>
+                        <span class="festival-detail-poster-title"
+                              th:text="${festivalDetailDTO.festivalName}">축제메이트</span>
+                        <span class="small">축제 이미지 준비 중</span>
+                    </div>
                 </div>
                 <dl class="festival-detail-info mb-0">
                     <div>

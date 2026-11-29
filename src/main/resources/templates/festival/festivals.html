@@ -21,7 +21,7 @@
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
             <h1 class="h3 fw-bold mb-0">축제 관리</h1>
-            <a class="btn btn-primary" href="festivalAdd" th:href="@{/admin/festivalAdd}">축제 추가</a>
+            <a class="btn btn-primary" href="festivalAdd" th:href="@{/admin/festivalAddView}">축제 추가</a>
         </div>
 
         <section class="bg-white border rounded-3 p-4" aria-labelledby="festival-list-heading">
@@ -94,7 +94,7 @@
                             축제 장르
                         </th>
                         <th scope="col">
-                            <button type="button" class="column-sort" data-sort="title" aria-label="축제 이름 정렬">축제 이름 <span class="fs-6" aria-hidden="true"></span></button>
+                            축제 이름
                         </th>
                         <th scope="col">
                             <button type="button" class="column-sort" data-sort="startDate" aria-label="시작일 기준 일정 정렬">일정 <span class="fs-6" aria-hidden="true">↕</span></button>

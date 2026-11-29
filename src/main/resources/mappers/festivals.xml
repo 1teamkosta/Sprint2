@@ -122,15 +122,22 @@
             image_URL,
             status)
         VALUES (
-                   NEXTVAL(festivals_seq),
-                   #{festivalName},
-                   #{startDate},
-                   #{endDate},
-                   #{progressStatus},
-                   #{address},
-                   #{contents},
-                   #{imageUrl},
-                   1)
+        <choose>
+            <when test="festivalNumber != null and festivalNumber != 0">
+                #{festivalNumber},
+            </when>
+            <otherwise>
+                NEXTVAL(festivals_seq),
+            </otherwise>
+        </choose>
+           #{festivalName},
+           #{startDate},
+           #{endDate},
+           #{progressStatus},
+           #{address},
+           #{contents},
+           #{imageUrl},
+           1)
     </insert>
 
     <select id="getAddFestivalNumber" resultType="int">
@@ -191,5 +198,10 @@
         DELETE FROM add_tags
         WHERE festival_number = #{festivalNumber};
     </delete>
+    <select id="getFestivalNumbers" parameterType="int">
+        SELECT
+            festival_number
+        FROM festivals
+    </select>
 
 </mapper>
