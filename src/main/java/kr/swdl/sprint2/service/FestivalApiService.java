@@ -1,8 +1,10 @@
 package kr.swdl.sprint2.service;
 
 import kr.swdl.sprint2.dto.FestivalApiDTO;
+import kr.swdl.sprint2.repository.FestivalListQuery;
 import kr.swdl.sprint2.repository.FestivalsRepository;
 import kr.swdl.sprint2.service.properties.ProgressStatus;
+import kr.swdl.sprint2.vo.AddTag;
 import kr.swdl.sprint2.vo.Festival;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -26,10 +28,10 @@ public class FestivalApiService {
     private final FestivalsRepository festivalsRepository;
     private final ObjectMapper objectMapper;
     private final ProgressStatus progressStatus;
-    private RestClient restClient;;
+    private RestClient restClient;
 
-    @Transactional
-    @Scheduled(cron = "0 33 11 * * *", zone = "Asia/Seoul") // 초 분 시 일 월 요일 순서임
+    @Transactional(rollbackFor = Exception.class)
+    @Scheduled(cron = "0 54 12 * * *", zone = "Asia/Seoul") // 초 분 시 일 월 요일 순서임
     public void addFestivalsApi(){
         List<Festival> festivals = new ArrayList<>();
         List<FestivalApiDTO> festivalApiDTOs = getApiFestivals();
@@ -44,12 +46,12 @@ public class FestivalApiService {
             if (existingNumbers.contains(dto.getContentid())) {
                 continue;
             }
-            String start = formatDateTime(dto.getEventstartdate());
-            String end = formatDateTime(dto.getEventenddate());
+            String start = formatDateTime(dto.getEventstartdate(),false);
+            String end = formatDateTime(dto.getEventenddate(),true);
             String mainTag = formatMainTag(dto.getLclsSystm3());
 
-            festivals.add(Festival.builder().
-                    contents(getApiFestivalContent(dto.getContentid()))
+            festivals.add(Festival.builder().festivalNumber(dto.getContentid())
+                    .contents(getApiFestivalContent(dto.getContentid()))
                     .address(dto.getAddr1())
                     .startDate(start)
                     .endDate(end)
@@ -61,7 +63,9 @@ public class FestivalApiService {
         }
         for (Festival festival : festivals){
             festivalsRepository.addFestival(festival);
+            festivalsRepository.addAddTag(AddTag.builder().isMain(1).festivalNumber(festival.getFestivalNumber()).tagNumber(Integer.parseInt(festival.getMainTag())).build());
         }
+
     }
 
     public List<FestivalApiDTO> getApiFestivals(){
@@ -149,12 +153,11 @@ public class FestivalApiService {
             return progressStatus.progress();
         }
     }
-    private String formatDateTime(String dateStr) {
+    private String formatDateTime(String dateStr,boolean isEnd) {
         // 1. "20261128" 문자열을 LocalDate로 파싱
         LocalDate date = LocalDate.parse(dateStr, DateTimeFormatter.BASIC_ISO_DATE);
 
-        // 2. 자정(00:00:00) 시간을 붙인 뒤 원하는 형식의 문자열로 변환
-        return date.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        return isEnd ? date.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd 23:59:59")) : date.atStartOfDay().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
     private String formatMainTag(String mainTag) {
         switch (mainTag) {
