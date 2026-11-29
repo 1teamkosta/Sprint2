@@ -61,8 +61,15 @@
                                     <td class="text-start fw-medium"><a class="list-detail-link" th:href="@{/admin/festivalDetailView/{id}(id=${festival.festivalNumber})}"
                                                                         th:text="${festival.festivalName}">서울 재즈 페스티벌</a></td>
                                     <td class="dashboard-festival-place" title="서울특별시 송파구 올림픽공원 야외무대">서울특별시 송파구 올림픽공원 야외무대</td>
-                                    <td><time datetime="2026-11-01">2026.11.01</time><br>~ <time datetime="2026-11-05">2026.11.05</time></td>
-                                    <td><span class="dashboard-status dashboard-status-current">진행 중</span></td>
+                                    <td>
+                                        <time th:text="${festival.startDate}"></time><br>~
+                                        <time th:text="${festival.endDate}"></time>
+                                    </td>
+                                    <td>
+                                        <span class="dashboard-status"
+                                              th:classappend="${festival.progressStatus == 0 ? 'dashboard-status-ended' : (festival.progressStatus == 1 ? 'dashboard-status-current' : 'dashboard-status-upcoming')}"
+                                              th:text="${festival.progressStatus == 0 ? '종료' : (festival.progressStatus == 1 ? '진행 중' : '진행 예정')}"></span>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
