@@ -59,7 +59,7 @@
                         </div>
                         <ul class="list-unstyled mb-0">
                             <li th:each="attendee : ${clubAttendee}">
-                                <a class="club-member-name list-detail-link" th:text="${attendee.nickname}" th:href="@{/admin/userDetail/{accountNumber}(accountNumber=${attendee.accountNumber})}">닉네임</a>
+                                <a class="club-member-name list-detail-link" th:text="${attendee.nickname}" th:href="@{/admin/userDetailView/{accountNumber}(accountNumber=${attendee.accountNumber})}">닉네임</a>
                                 <span class="club-member-role" th:text="${attendee.attendeeRole == 0 ? '개설자' : '참여자'}"></span>
                             </li>
                         </ul>
