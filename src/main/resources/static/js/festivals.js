@@ -1,6 +1,11 @@
 const festivalToday = new Date();
 const festivalTodayKey = `${festivalToday.getFullYear()}-${String(festivalToday.getMonth() + 1).padStart(2, '0')}-${String(festivalToday.getDate()).padStart(2, '0')}`;
 
+function normalizeDateKey(raw) {
+    if (!raw) return '';
+    return String(raw).trim().slice(0, 10).replace(/\./g, '-');
+}
+
 function getProgressMeta(festival) {
     if (festival.progressStatus !== undefined && festival.progressStatus !== null && festival.progressStatus !== '') {
         const code = Number(festival.progressStatus);
@@ -9,8 +14,8 @@ function getProgressMeta(festival) {
         return { key: 'ongoing', label: '진행중', badgeClass: 'festival-progress-ongoing' };
     }
 
-    const start = festival.startDate || '';
-    const end = festival.endDate || '';
+    const start = normalizeDateKey(festival.startDate || '');
+    const end = normalizeDateKey(festival.endDate || '');
     if (start && festivalTodayKey < start) {
         return { key: 'upcoming', label: '예정', badgeClass: 'festival-progress-upcoming' };
     }
@@ -61,17 +66,22 @@ function applyGenreBadgeStyle(badge, explicitColor) {
 
 function applyInitialProgressAndGenre() {
     document.querySelectorAll('.festival-table tbody tr[data-status]').forEach(function (row) {
+        const badge = row.querySelector('[data-festival-progress]');
         const dates = row.querySelectorAll('[data-sort-field="startDate"] time');
-        if (dates.length >= 2) {
-            const start = dates[0].getAttribute('datetime') || '';
-            const end = dates[1].getAttribute('datetime') || '';
-            const progress = festivalTodayKey < start ? 'upcoming' : festivalTodayKey > end ? 'ended' : 'ongoing';
-            row.dataset.progress = progress;
-            const badge = row.querySelector('[data-festival-progress]');
-            if (badge) {
-                badge.textContent = { upcoming: '예정', ongoing: '진행중', ended: '종료' }[progress];
-                badge.className = `badge festival-progress-${progress}`;
-            }
+        const start = dates.length >= 1 ? (dates[0].getAttribute('datetime') || dates[0].textContent || '') : '';
+        const end = dates.length >= 2 ? (dates[1].getAttribute('datetime') || dates[1].textContent || '') : '';
+
+        const rawCode = row.dataset.progressStatus;
+        const progressMeta = getProgressMeta({
+            progressStatus: rawCode !== undefined && rawCode !== '' ? rawCode : null,
+            startDate: start,
+            endDate: end
+        });
+
+        row.dataset.progress = progressMeta.key;
+        if (badge) {
+            badge.textContent = progressMeta.label;
+            badge.className = `badge ${progressMeta.badgeClass}`;
         }
     });
 
@@ -334,6 +344,28 @@ function renderFestivals(festivals) {
     shortenListText('.festival-location', 15);
 }
 
+function getFestivalResultCount(result, listLength) {
+    const rawTotal = result && result.total != null ? Number(result.total) : listLength;
+    return Number.isNaN(rawTotal) ? listLength : rawTotal;
+}
+
+function updateFestivalResultCount(count) {
+    const countEl = document.querySelector('#festival-result-count');
+    if (!countEl) return;
+    countEl.textContent = `검색 결과 ${count}건`;
+}
+
+function getInitialFestivalCount(paginationEl) {
+    const rawAttr = paginationEl ? paginationEl.dataset.totalCount : '';
+    if (rawAttr !== undefined && rawAttr !== null && String(rawAttr).trim() !== '') {
+        const parsed = Number(rawAttr);
+        if (!Number.isNaN(parsed)) {
+            return parsed;
+        }
+    }
+    return document.querySelectorAll('#festival-list tr[data-status]').length;
+}
+
 function syncPagination(currentPage, pageCount, totalCount) {
     if (typeof renderPagination !== 'function') return;
 
@@ -357,6 +389,7 @@ async function loadFestivals(params) {
 
     const result = await response.json();
     const list = result.list || [];
+    const resultCount = getFestivalResultCount(result, list.length);
 
     renderFestivals(list);
     if (festivalList && typeof festivalList.resetSelection === 'function') {
@@ -364,12 +397,8 @@ async function loadFestivals(params) {
     }
     syncFestivalSelectAllState();
 
-    const countEl = document.querySelector('#festival-result-count');
-    if (countEl) {
-        countEl.textContent = `검색 결과 ${result.total ?? list.length}건`;
-    }
-
-    syncPagination(result.pageNum, result.pages, result.total);
+    updateFestivalResultCount(resultCount);
+    syncPagination(result.pageNum, result.pages, resultCount);
 
     const viewUrl = new URL(window.location.href);
     viewUrl.search = params.toString();
@@ -442,9 +471,11 @@ syncFestivalSelectAllState();
 
 const paginationEl = document.querySelector('#festival-pagination');
 if (paginationEl) {
+    const initialCount = getInitialFestivalCount(paginationEl);
+    updateFestivalResultCount(initialCount);
     syncPagination(
         paginationEl.dataset.currentPage,
         paginationEl.dataset.totalPages,
-        paginationEl.dataset.totalCount
+        initialCount
     );
 }

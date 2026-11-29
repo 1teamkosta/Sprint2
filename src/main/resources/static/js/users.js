@@ -12,6 +12,8 @@ if (userBulkButton && userBulkSelect) {
             document.querySelectorAll('#user-list input[name="userIds"]:checked')
         ).map(function (checkbox) {
             return Number(checkbox.value);
+        }).filter(function (id) {
+            return !Number.isNaN(id);
         });
 
         const selectedAction = userBulkSelect.value;
@@ -123,6 +125,32 @@ const userList = setupList({
     onQueryChange: changeUserQuery
 });
 
+function getUserResultCount(result, listLength) {
+    const rawTotal = result && result.total != null ? Number(result.total) : listLength;
+    return Number.isNaN(rawTotal) ? listLength : rawTotal;
+}
+
+function updateUserResultCount(count) {
+    const countEl = document.querySelector('#user-result-count');
+    if (!countEl) return;
+    countEl.textContent = `검색 결과 ${count}건`;
+}
+
+function syncUserPagination(currentPage, pageCount, totalCount) {
+    if (typeof renderPagination !== 'function') return;
+
+    renderPagination({
+        containerSelector: '#user-pagination',
+        pagesSelector: '#user-pagination .pagination',
+        currentPage: Number(currentPage) || 1,
+        pageCount: Number(pageCount) || 0,
+        totalCount: Number(totalCount) || 0,
+        onPageChange: function (page) {
+            return changeUserQuery({ page });
+        }
+    });
+}
+
 async function loadUsers(params) {
     const response = await fetch(`/admin/users?${params.toString()}`);
     if (!response.ok) {
@@ -130,23 +158,16 @@ async function loadUsers(params) {
     }
 
     const result = await response.json();
+    const list = result.list || [];
+    const resultCount = getUserResultCount(result, list.length);
 
-    renderUsers(result.list);
-    userList.resetSelection();
+    renderUsers(list);
+    if (userList && typeof userList.resetSelection === 'function') {
+        userList.resetSelection();
+    }
 
-    document.querySelector('#user-result-count').textContent =
-        `검색 결과 ${result.total}건`;
-
-    renderPagination({
-        containerSelector: '#user-pagination',
-        pagesSelector: '#user-pagination .pagination',
-        currentPage: Number(result.pageNum) || 1,
-        pageCount: Number(result.pages) || 0,
-        totalCount: Number(result.total) || 0,
-        onPageChange: function (page) {
-            return changeUserQuery({ page });
-        }
-    });
+    updateUserResultCount(resultCount);
+    syncUserPagination(result.pageNum, result.pages, resultCount);
 
     const viewUrl = new URL(window.location.href);
     viewUrl.search = params.toString();
@@ -154,15 +175,19 @@ async function loadUsers(params) {
 }
 
 function showUserError(error) {
-    document.querySelector('#user-result-count').textContent = error.message;
+    const countEl = document.querySelector('#user-result-count');
+    if (!countEl) return;
+    countEl.textContent = error.message;
 }
 
 function renderUsers(users) {
     const tbody = document.querySelector('#user-list');
     const emptyRow = document.querySelector('#user-empty');
+    if (!tbody) return;
+
     const fragment = document.createDocumentFragment();
 
-    users.forEach(function (user) {
+    (users || []).forEach(function (user) {
         const row = document.createElement('tr');
 
         const checkTd = document.createElement('td');
@@ -213,9 +238,27 @@ function renderUsers(users) {
     });
 
     if (emptyRow) {
-        emptyRow.hidden = users.length > 0;
+        emptyRow.hidden = (users || []).length > 0;
         fragment.append(emptyRow);
     }
 
     tbody.replaceChildren(fragment);
+}
+
+const userPaginationEl = document.querySelector('#user-pagination');
+if (userPaginationEl) {
+    const rawAttr = userPaginationEl.dataset.totalCount;
+    const parsedAttr = rawAttr !== undefined && rawAttr !== null && String(rawAttr).trim() !== ''
+        ? Number(rawAttr)
+        : NaN;
+    const initialCount = !Number.isNaN(parsedAttr)
+        ? parsedAttr
+        : document.querySelectorAll('#user-list tr').length;
+
+    updateUserResultCount(initialCount);
+    syncUserPagination(
+        userPaginationEl.dataset.currentPage,
+        userPaginationEl.dataset.totalPages,
+        initialCount
+    );
 }

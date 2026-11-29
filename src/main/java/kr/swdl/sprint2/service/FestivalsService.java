@@ -131,27 +131,46 @@ public class FestivalsService {
 
     @Transactional(rollbackFor = Exception.class)
     public void addFestival(Festival festival) {
+        String normalizedStart = normalizeDateTimeString(festival.getStartDate());
+        String normalizedEnd = normalizeDateTimeString(festival.getEndDate());
 
-        festival.setProgressStatus(setDateStatus(festival.getStartDate(),festival.getEndDate()));
+        festival.setStartDate(normalizedStart);
+        festival.setEndDate(normalizedEnd);
+        festival.setProgressStatus(setDateStatus(normalizedStart, normalizedEnd));
 
         festivalsRepository.addFestival(festival);
 
         int festivalNumber = festivalsRepository.getAddFestivalNumber();
 
         festivalsRepository.addAddTag(AddTag.builder().isMain(1).festivalNumber(festivalNumber).tagNumber(Integer.parseInt(festival.getMainTag())).build());
-        if (festival.getAddTag() != null){
-            for(String str : festival.getAddTag()){
+        if (festival.getAddTag() != null) {
+            for (String str : festival.getAddTag()) {
                 festivalsRepository.addAddTag(AddTag.builder().isMain(0).festivalNumber(festivalNumber).tagNumber(Integer.parseInt(str)).build());
             }
         }
-        festivalsRepository.setTagFestivalCount(festivalNumber,true);
+        festivalsRepository.setTagFestivalCount(festivalNumber, true);
+    }
+
+    private String normalizeDateTimeString(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return raw;
+        }
+        String trimmed = raw.trim().replace('T', ' ');
+        if (trimmed.length() == 10) {
+            return trimmed + " 00:00:00";
+        }
+        return trimmed;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void setFestival(Festival festival) {
         if (festivalsRepository.getFestival(festival.getFestivalNumber()) != null) {
+            String normalizedStart = normalizeDateTimeString(festival.getStartDate());
+            String normalizedEnd = normalizeDateTimeString(festival.getEndDate());
 
-            festival.setProgressStatus(setDateStatus(festival.getStartDate(),festival.getEndDate()));
+            festival.setStartDate(normalizedStart);
+            festival.setEndDate(normalizedEnd);
+            festival.setProgressStatus(setDateStatus(normalizedStart, normalizedEnd));
 
             festivalsRepository.setFestival(festival);
 
