@@ -58,7 +58,7 @@
                             </thead>
                             <tbody class="text-center">
                                 <tr th:each="festival : ${getRecentFestival}">
-                                    <td class="text-start fw-medium"><a class="list-detail-link" th:href="@{/admin/festival/{id}(id=${festival.festivalNumber})}"
+                                    <td class="text-start fw-medium"><a class="list-detail-link" th:href="@{/admin/festivalDetailView/{id}(id=${festival.festivalNumber})}"
                                                                         th:text="${festival.festivalName}">서울 재즈 페스티벌</a></td>
                                     <td class="dashboard-festival-place" title="서울특별시 송파구 올림픽공원 야외무대">서울특별시 송파구 올림픽공원 야외무대</td>
                                     <td><time datetime="2026-11-01">2026.11.01</time><br>~ <time datetime="2026-11-05">2026.11.05</time></td>
