@@ -18,7 +18,10 @@
     <main id="main-content" class="admin-main" tabindex="-1">
         <div class="container-fluid">
             <div class="mb-4">
-                <h1 class="h3 fw-bold mb-2">안녕하세요, 김관리님</h1>
+                <h1 class="h3 fw-bold mb-2">
+                    <span>안녕하세요,</span>
+                    <span th:text="${#authentication.principal.nickname}">김관리</span>님
+                </h1>
                 <p class="text-secondary small mb-0">축제와 회원의 주요 현황을 한눈에 확인하세요.</p>
             </div>
 

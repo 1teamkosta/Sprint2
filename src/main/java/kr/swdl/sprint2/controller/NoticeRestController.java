@@ -3,8 +3,10 @@ package kr.swdl.sprint2.controller;
 import kr.swdl.sprint2.dto.NoticeDTO;
 import kr.swdl.sprint2.repository.ListQuery;
 import kr.swdl.sprint2.service.NoticeService;
+import kr.swdl.sprint2.auth.UserLoginDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,12 +29,14 @@ public class NoticeRestController {
     }
 
     @PostMapping("/notice")
-    public void addNotice(@RequestBody NoticeDTO request) {
+    public void addNotice(@RequestBody NoticeDTO request, @AuthenticationPrincipal UserLoginDetail user) {
+        request.setAuthor(user.getAccountNumber());
         noticeService.addNotice(request);
     }
 
     @PutMapping("/notice")
-    public void setNotice(@RequestBody NoticeDTO request) {
+    public void setNotice(@RequestBody NoticeDTO request, @AuthenticationPrincipal UserLoginDetail user) {
+        request.setAuthor(user.getAccountNumber());
         noticeService.setNotice(request);
     }
 

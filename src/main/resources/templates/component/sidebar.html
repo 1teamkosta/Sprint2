@@ -15,7 +15,9 @@
         </ul>
     </nav>
     <div class="admin-account mt-auto">
-        <button class="btn btn-outline-secondary btn-sm w-100" type="button" disabled>로그아웃</button>
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-secondary btn-sm w-100" type="submit">로그아웃</button>
+        </form>
     </div>
 </aside>
 <script th:src="@{/js/sidebar.js}" defer></script>
