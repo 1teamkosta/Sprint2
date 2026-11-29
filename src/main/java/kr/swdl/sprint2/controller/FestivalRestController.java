@@ -30,22 +30,18 @@ public class FestivalRestController {
     }
 
 
-
-//    @GetMapping("/festival/{festivalNumber}")
-//    public ResponseEntity<FestivalDetailDTO> getFestival(@PathVariable int festivalNumber){
-//        FestivalDetailDTO festivalDetailDTO = festivalsService.getFestivalDetail(festivalNumber);
-//        return ResponseEntity.ok(festivalDetailDTO);
-//    }
-
     @PutMapping("/festivalSet/{festivalNumber}")
     public void setFestival(@PathVariable int festivalNumber,@RequestBody FestivalRequest festivalRequest){
         festivalsService.setFestival(Festival.builder().festivalNumber(festivalNumber).progressStatus(festivalRequest.getProgressStatus()).addTag(festivalRequest.getAddTag()).mainTag(festivalRequest.getMainTag()).festivalName(festivalRequest.getFestivalName()).contents(festivalRequest.getContents()).address(festivalRequest.getAddress()).startDate(festivalRequest.getStartDate()).endDate(festivalRequest.getEndDate()).imageUrl(festivalRequest.getImageUrl()).build());
     }
 
     @PutMapping("/festival/{festivalNumber}")
-    public void setFestivalStatus(@PathVariable int festivalNumber){
+    @ResponseBody
+    public ResponseEntity<Void> setFestivalStatus(@PathVariable("festivalNumber") int festivalNumber) {
         festivalsService.setFestivalStatus(festivalNumber);
+        return ResponseEntity.ok().build();
     }
+
 
     @PutMapping("/festivals/status")
     public ResponseEntity<Void> setFestivalsStatus(@RequestParam("status") int status,@RequestParam("festivalNumbers") List<Integer> festivalNumbers) {

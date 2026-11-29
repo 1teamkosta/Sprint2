@@ -37,11 +37,11 @@ public class FestivalController {
     }
 
     @GetMapping("/festivalDetailView/{festivalNumber}")
-    public String getFestival(@PathVariable int festivalNumber , Model model){
-        FestivalDetailDTO festivalDetailDTO = festivalsService.getFestivalDetail(festivalNumber);
-        model.addAttribute("festivalDetailDTO",festivalDetailDTO);
+    public String getFestival(@PathVariable("festivalNumber") int festivalNumber, Model model) {
+        model.addAttribute("festivalDetailDTO", festivalsService.getFestivalDetail(festivalNumber));
         return "/festival/festivalDetail";
     }
+
 
     @GetMapping("/festivalAdd")
     public String addForm(Model model) {

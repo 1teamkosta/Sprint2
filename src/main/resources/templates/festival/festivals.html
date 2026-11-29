@@ -132,7 +132,7 @@
                                           th:attr="data-tag-color=${festival.color}"
                                           th:text="${festival.mainTag}">음악</span>
                         </td>
-                        <td class="festival-title fw-medium text-start" data-field="title"><a class="list-detail-link" th:href="@{/admin/festival/{festivalNumber}(festivalNumber=${festival.festivalNumber})}" th:text="${festival.festivalName}">부산 락 페스티벌</a></td>
+                        <td class="festival-title fw-medium text-start" data-field="title"><a class="list-detail-link" th:href="@{/admin/festivalDetailView/{festivalNumber}(festivalNumber=${festival.festivalNumber})}" th:text="${festival.festivalName}">부산 락 페스티벌</a></td>
                         <td data-sort-field="startDate" th:attr="data-sort-value=${festival.startDate}"><time th:datetime="${festival.startDate}" th:text="${festival.startDate}">2026.11.02</time> ~ <time th:datetime="${festival.endDate}" th:text="${festival.endDate}">2026.11.03</time></td>
                         <td class="festival-progress-column" th:switch="${festival.progressStatus}">
                             <span th:case="0" class="badge festival-progress-ended" data-festival-progress>종료</span>

@@ -9,7 +9,6 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 @Accessors(chain = true)
 public class FestivalDetailDTO {
     private int festivalNumber;
@@ -24,7 +23,7 @@ public class FestivalDetailDTO {
     private int festivalLikes;
     private String contents;
     private String imageUrl;
-    private List<String> addTag;
+    private List<FestivalTagDTO> addTag;
     private int festivalReviewLike;
     private int festivalReviewDislike;
 }

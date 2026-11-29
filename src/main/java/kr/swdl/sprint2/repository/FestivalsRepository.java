@@ -2,6 +2,7 @@ package kr.swdl.sprint2.repository;
 
 import kr.swdl.sprint2.vo.AddTag;
 import kr.swdl.sprint2.vo.Festival;
+import kr.swdl.sprint2.vo.FestivalTag;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,9 +12,9 @@ import java.util.List;
 public interface FestivalsRepository {
     List<Festival> getFestivals(@Param("query")FestivalListQuery festivalListQuery);
     Festival getFestival(int festivalNumber);
-    String getMainTag(int festivalNumber);
+    FestivalTag getMainTag(int festivalNumber);
     int countByFestivalLikes(int festivalNumber);
-    List<String> getAddTag(int festivalNumber);
+    List<FestivalTag> getAddTag(int festivalNumber);
     int countByFestivalReview(@Param("festivalNumber")int festivalNumber, @Param("review")int review);
     void setFestivalStatus(int festivalNumber);
     void setFestivalsStatus(@Param("status")Integer status,@Param("festivalNumbers")List<Integer> festivalNumbers);
@@ -23,6 +24,7 @@ public interface FestivalsRepository {
     void addAddTag(AddTag addtag);
     void setTagFestivalCount(int festivalNumber, boolean isIncrease);
     void delAddTags(int festivalNumber);
+
 
 
 }
