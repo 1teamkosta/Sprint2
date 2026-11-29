@@ -48,4 +48,12 @@ public class UserLoginDetail implements UserDetails {
     public String getUsername() {
         return user.getId();
     }
+
+    public String getNickname() {
+        return user.getNickname();
+    }
+
+    public int getAccountNumber() {
+        return user.getAccountNumber();
+    }
 }
