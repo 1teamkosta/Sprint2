@@ -116,7 +116,14 @@
             image_URL,
             status)
         VALUES (
-            NEXTVAL(festivals_seq),
+            <choose>
+                <when test="festivalNumber != null and festivalNumber != 0">
+                    #{festivalNumber},
+                </when>
+                <otherwise>
+                    NEXTVAL(festivals_seq),
+                </otherwise>
+            </choose>
             #{festivalName},
             #{startDate},
             #{endDate},
