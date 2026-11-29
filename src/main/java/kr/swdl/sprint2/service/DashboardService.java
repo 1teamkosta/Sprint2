@@ -99,8 +99,8 @@ public class DashboardService {
         Map<String, Object> result = new HashMap<>();
 
         result.put("countByFestival", countByFestival());
-        result.put("festivalReviewCount", countByFestivalReview());
-        result.put("attendeeCount", countByAttendee());
+        result.put("festivalReviewCount", countByUser());
+        result.put("attendeeCount", countByTodayNewUser());
         result.put("getRecentFestival", getRecentFestival());
         result.put("getGenreTagDistribution", getGenreTagDistribution());
         result.put("countByTag", countByTag());

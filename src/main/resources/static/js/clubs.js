@@ -199,7 +199,7 @@ function renderClubs(clubs) {
 
         const festivalLink = row.querySelector('[data-field="festival"] a');
         festivalLink.textContent = club.festivalName;
-        festivalLink.href = `/admin/festival/${club.festivalNumber}`;
+        festivalLink.href = `/admin/festivalDetailView/${club.festivalNumber}`;
 
         const clubLink = row.querySelector('[data-field="title"] a');
         clubLink.textContent = club.clubName;
