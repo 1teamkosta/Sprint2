@@ -64,6 +64,7 @@ public class FestivalApiService {
         for (Festival festival : festivals){
             festivalsRepository.addFestival(festival);
             festivalsRepository.addAddTag(AddTag.builder().isMain(1).festivalNumber(festival.getFestivalNumber()).tagNumber(Integer.parseInt(festival.getMainTag())).build());
+            festivalsRepository.setTagFestivalCount(festival.getFestivalNumber(),true);
         }
 
     }
