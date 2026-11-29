@@ -24,7 +24,7 @@ public interface FestivalsRepository {
     void addAddTag(AddTag addtag);
     void setTagFestivalCount(int festivalNumber, boolean isIncrease);
     void delAddTags(int festivalNumber);
-
+    List<Integer> getFestivalNumbers();
 
 
 }
