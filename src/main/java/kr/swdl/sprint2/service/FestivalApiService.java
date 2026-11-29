@@ -5,7 +5,9 @@ import kr.swdl.sprint2.repository.FestivalsRepository;
 import kr.swdl.sprint2.service.properties.ProgressStatus;
 import kr.swdl.sprint2.vo.Festival;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -26,6 +28,8 @@ public class FestivalApiService {
     private final ProgressStatus progressStatus;
     private RestClient restClient;;
 
+    @Transactional
+    @Scheduled(cron = "0 33 11 * * *", zone = "Asia/Seoul") // 초 분 시 일 월 요일 순서임
     public void addFestivalsApi(){
         List<Festival> festivals = new ArrayList<>();
         List<FestivalApiDTO> festivalApiDTOs = getApiFestivals();
@@ -58,7 +62,6 @@ public class FestivalApiService {
         for (Festival festival : festivals){
             festivalsRepository.addFestival(festival);
         }
-
     }
 
     public List<FestivalApiDTO> getApiFestivals(){
